@@ -1,0 +1,12 @@
+import {chromium} from 'playwright-core';
+const out=process.argv[2],b=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1280,height:760}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>['error','warning'].includes(m.type())&&console.log(m.type(),m.text().slice(0,900)));
+await p.goto(new URL('../Drone%20Islands.html',import.meta.url).href);await p.waitForFunction(()=>window.DI,null,{timeout:60000}).catch(async()=>console.log(await p.textContent('body')));
+const s=async(n,ms=1500)=>{await p.waitForTimeout(ms);await p.screenshot({path:out+'/'+n+'.png'})};
+await s('menu',2500);
+await p.evaluate(()=>DI.app.fly('level',{i:4}));await p.keyboard.down('Space');await p.waitForTimeout(1500);await p.keyboard.up('Space');await p.keyboard.down('w');await s('level5',1500);await p.keyboard.up('w');
+await p.evaluate(()=>{DI.app.fly('free',{at:'camp'});DI.G.f.place({x:30,y:26,z:-20},.8);DI.G.input.u=1});await s('lake',1800);
+console.log('кадров в секунду',await p.evaluate(()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t>3000?r(Math.round(n/3)):requestAnimationFrame(f)};f()})));
+await p.evaluate(()=>{const y=DI.ground(-60,192);console.info('берег',y);DI.G.f.place({x:-60,y:Math.max(0,y)+9,z:192},2.6);DI.w.setTime(18)});await s('beach',1800);
+await p.evaluate(()=>{const v=DI.w.pads.village;DI.G.f.place({x:v.x,y:v.y+14,z:v.z+4},.2);DI.w.setTime(19.2)});await s('village',1800);await p.evaluate(()=>{DI.app.fly('delivery',{n:'Торт',kg:1.4,frag:.9,to:'farm',par:60,pay:90,time:10,weather:'rain'});DI.G.f.place({x:0,y:6,z:80},0)});await s('delivery',1500);await p.evaluate(()=>DI.app.leave('hangar'));await s('hangar');await p.evaluate(()=>DI.app.leave('map'));await s('map');
+const m=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});m.on('pageerror',e=>console.log('ERR',e.message));await m.goto(new URL('../Drone%20Islands.html',import.meta.url).href);await m.waitForFunction(()=>window.DI);await m.waitForTimeout(1500);await m.screenshot({path:out+'/m-menu.png'});await m.tap('[data-a=play]');await m.waitForTimeout(1500);await m.screenshot({path:out+'/m-fly.png'});await m.evaluate(()=>DI.app.leave('hangar'));await m.waitForTimeout(800);await m.screenshot({path:out+'/m-hangar.png'});await b.close();
